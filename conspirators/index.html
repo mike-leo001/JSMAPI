@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121212" />
+    <meta
+      name="description"
+      content="Creator and influencer marketing agency focused on climate and sustainability communications."
+    />
+    <title>Conspirators — Turning influence into impact</title>
+    <!-- Flag JS early so intro-only hidden states never apply without JS -->
+    <script>
+      document.documentElement.classList.add('js');
+      // Fail-safe: if the app never boots, never leave content hidden.
+      setTimeout(function () {
+        var d = document.documentElement;
+        if (!d.classList.contains('app-ready')) d.classList.remove('js');
+      }, 5000);
+    </script>
+    <link rel="preload" href="/textures/earth/earth_day_4096.jpg" as="image" media="(min-width: 768px) and (pointer: fine)" />
+    <link rel="preload" href="/textures/earth/earth_day_2048.jpg" as="image" media="(max-width: 767px), (pointer: coarse)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ============ STAGE: fixed layers behind the document ============ -->
+    <div class="stage" aria-hidden="true">
+      <div class="bg bg--space"></div>
+      <div class="bg bg--atmos"></div>
+      <div class="bg bg--dark"></div>
+      <div class="bg bg--invite"></div>
+      <canvas class="stage__stars" id="starfield"></canvas>
+      <canvas class="stage__canvas" id="globe"></canvas>
+      <svg class="stage__overlay" id="transmission" preserveAspectRatio="none"></svg>
+      <div class="grain"></div>
+      <div class="vignette"></div>
+    </div>
+
+    <div class="marker-tip" id="marker-tip" aria-hidden="true">
+      <span class="marker-tip__tag"></span>
+      <span class="marker-tip__label"></span>
+    </div>
+
+    <!-- ============ HEADER / LOGO (where the voices converge) ============ -->
+    <header class="site-header">
+      <!-- Placeholder mark: swap in the official Conspirators logo SVG. -->
+      <a class="logo" href="#top" aria-label="Conspirators — back to top">
+        <span class="logo__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="logo__icon">
+            <circle class="logo__core" cx="24" cy="24" r="5.5" />
+            <g class="logo__waves" fill="none" stroke-linecap="round">
+              <path class="logo__wave" d="M15.5 15.5a12 12 0 0 0 0 17" />
+              <path class="logo__wave" d="M32.5 15.5a12 12 0 0 1 0 17" />
+              <path class="logo__wave logo__wave--outer" d="M9.6 9.6a20.4 20.4 0 0 0 0 28.8" />
+              <path class="logo__wave logo__wave--outer" d="M38.4 9.6a20.4 20.4 0 0 1 0 28.8" />
+            </g>
+          </svg>
+          <span class="logo__receiver" id="receiver"></span>
+          <span class="logo__flash"></span>
+        </span>
+        <span class="logo__word">Conspirators</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="hide-sm" href="#manifesto">Why influencers</a>
+        <a href="#invitation">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- ============ 01 · EARTH / HERO ============ -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__sticky">
+          <div class="hero__copy">
+            <p class="eyebrow hero__eyebrow">Climate × Culture<span class="hide-sm"> — Creator &amp; influencer marketing</span></p>
+            <h1 class="hero__title" id="hero-title">
+              Turning influence <em>into impact.</em>
+            </h1>
+            <p class="hero__lede">
+              We bring climate into culture by building relationships with the influencers your
+              audience already trusts.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#invitation">Conspire with us</a>
+              <a class="btn btn--ghost" href="#manifesto">Why influencers?</a>
+            </div>
+          </div>
+
+          <dl class="hud" aria-label="Network status">
+            <div class="hud__item hud__item--tl">
+              <dt>Ground Crew</dt>
+              <dd>238 U.S. creators</dd>
+            </div>
+            <div class="hud__item hud__item--tr">
+              <dt>Trusted voices</dt>
+              <dd><span class="hud__count" id="signal-count">00</span>/06 live</dd>
+            </div>
+            <div class="hud__item hud__item--bl">
+              <dt>Now over</dt>
+              <dd class="hud__coords">00°00′N · 000°00′E</dd>
+            </div>
+            <div class="hud__item hud__item--br">
+              <dt><span class="rec-dot"></span>Live</dt>
+              <dd class="hud__timecode" id="timecode">00:00:00:00</dd>
+            </div>
+          </dl>
+
+          <a class="scroll-cue" href="#manifesto">
+            <span>Scroll</span>
+            <span class="scroll-cue__line" aria-hidden="true"></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============ 02 · MANIFESTO ============ -->
+      <section class="manifesto" id="manifesto" aria-labelledby="manifesto-title">
+        <header class="manifesto__head">
+          <p class="eyebrow">Why influencers?</p>
+          <h2 class="manifesto__title" id="manifesto-title">
+            People care about climate change. They’re just not sure what to do about it.
+          </h2>
+        </header>
+
+        <div class="manifesto__grid">
+          <figure class="footage">
+            <div class="footage__frame">
+              <!--
+                Drop creator / event footage at public/media/manifesto-footage.mp4.
+                Until then the CSS + SVG fallback below plays as the "footage".
+              -->
+              <video
+                class="footage__video"
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src="/media/manifesto-footage.mp4"
+              ></video>
+              <div class="footage__fallback" aria-hidden="true">
+                <div class="footage__scene">
+                  <svg class="footage__horizon" viewBox="0 0 320 200" preserveAspectRatio="xMidYMax slice">
+                    <path d="M0 200V146c52-10 104-14 160-14s108 4 160 14v54z" />
+                    <path d="M58 138c4-14 6-30 6-44 6 2 10 12 10 22 4-8 10-12 16-12-4 10-6 22-6 34z" />
+                    <path d="M206 136l3-28h4l3 28zM196 112h28M200 104h20" stroke="#0b0d0c" stroke-width="2" />
+                  </svg>
+                </div>
+                <div class="footage__scan"></div>
+              </div>
+              <div class="footage__hud" aria-hidden="true">
+                <span>● REC — FIELD NOTES</span>
+                <span class="footage__tc">9:16 → 16:9</span>
+              </div>
+            </div>
+            <figcaption class="footage__caption">
+              Creator footage — placeholder until the reel is in.
+            </figcaption>
+          </figure>
+
+          <div class="manifesto__body">
+            <div class="margin" aria-hidden="true">
+              <p class="margin-note">voices they already trust</p>
+              <svg class="annotations" viewBox="0 0 160 120" aria-hidden="true">
+                <path class="anno anno--arrow" d="M8 10c40 4 92 22 116 74m0 0l-2-26m2 26l-24-12" />
+              </svg>
+            </div>
+
+            <p class="manifesto__p">
+              The hard part is turning that concern into everyday choices:
+              <span class="mark"><span class="mark__bar"></span><span class="mark__text">what we eat, where we shop</span></span>.
+              The voices we already trust can make something new feel worth trying. That’s where
+              influencers come in.
+            </p>
+            <p class="manifesto__p">
+              From podcasters to social media creators to run club leaders, influencers shape what
+              people believe, care about, and do. Content creators are the
+              <span class="anno-target" data-anno="circle">trusted<svg class="anno-inline anno-inline--circle" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path class="anno" d="M118 8C70 2 14 12 8 38c-6 26 44 36 100 34 54-2 88-14 86-36-2-22-50-30-96-28-30 2-52 6-64 12" /></svg></span>
+              communicators we need.
+            </p>
+            <p class="manifesto__p">
+              Too often, influencers get treated like distribution channels — handed a brief and
+              told to deliver. We put
+              <span class="anno-target" data-anno="underline">relationships<svg class="anno-inline anno-inline--underline" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path class="anno" d="M4 12c30-6 62-8 96-4 32 4 64 2 96-6M20 17c40-3 90-4 150-2" /></svg></span>
+              over transactions.
+            </p>
+            <p class="manifesto__p manifesto__p--sign">
+              Tomorrow will be shaped by the influencers of
+              <span class="anno-target" data-anno="star"><em>today.</em><svg class="anno-inline anno-inline--star" viewBox="0 0 40 40" aria-hidden="true"><path class="anno" d="M20 4l3 12 13-2-11 8 7 12-12-7-10 9 3-13-11-6 13-1z" /></svg></span>
+            </p>
+          </div>
+
+          <aside class="collage" aria-label="Evidence">
+            <blockquote class="doc doc--quote">
+              <p>
+                “We need distribution of true messages. That’s the #1 most critical thing
+                individuals can do to halve emissions by 2030.”
+              </p>
+              <footer>John Podesta — Senior Climate Advisor to the White House</footer>
+            </blockquote>
+            <div class="doc doc--stat">
+              <p class="doc__big">3.9×</p>
+              <p class="doc__line">Ground Crew creators are more likely to talk about climate than their peers.</p>
+              <p class="doc__src">Potential Energy Coalition analysis, Jan–Jun 2026</p>
+              <span class="doc__tag">Ground Crew ✶</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ 03 · INVITATION ============ -->
+      <section class="invitation" id="invitation" aria-labelledby="invitation-title">
+        <div class="invitation__art" aria-hidden="true">
+          <div class="silhouette__light"></div>
+          <!-- Illustrated creator, filming. Ripples = their voice reaching an audience. -->
+          <svg class="silhouette" viewBox="0 0 400 520">
+            <defs>
+              <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+                <line x1="0" y1="0" x2="0" y2="7" stroke="#308e9a" stroke-width="1.1" />
+              </pattern>
+            </defs>
+            <g class="silhouette__fill">
+              <path d="M150 300c-52 12-92 46-104 96-8 36-12 82-12 124h300c0-42-4-88-12-124-10-44-44-76-88-92l-34 26z" />
+              <path d="M166 262l-6 42h52l-6-42z" />
+              <path d="M140 180c0-46 28-76 64-76s60 30 60 72c0 38-18 74-42 86-14 6-34 4-46-6-22-18-36-44-36-76z" />
+              <circle cx="232" cy="98" r="24" />
+              <path d="M266 318c18-34 30-78 34-116l26-6c6 46-8 108-34 146z" />
+              <rect x="294" y="138" width="40" height="70" rx="7" transform="rotate(-8 314 173)" />
+            </g>
+            <path class="silhouette__hatch" d="M46 396c12-50 52-84 104-96l20 50-6 170H34c0-42 4-88 12-124z" fill="url(#hatch)" />
+            <g class="silhouette__lines" fill="none">
+              <path d="M140 180c0-46 28-76 64-76s60 30 60 72c0 38-18 74-42 86-14 6-34 4-46-6-22-18-36-44-36-76z" />
+              <circle cx="232" cy="98" r="24" />
+              <path d="M150 300c-52 12-92 46-104 96-8 36-12 82-12 124" />
+              <path d="M234 304c44 16 78 48 88 92 8 36 12 82 12 124" />
+              <path d="M166 262l-6 42M206 262l6 42" />
+              <path d="M266 318c18-34 30-78 34-116l26-6c6 46-8 108-34 146" />
+              <rect x="294" y="138" width="40" height="70" rx="7" transform="rotate(-8 314 173)" />
+              <path class="silhouette__ripple" d="M348 120a40 40 0 0 1 14 52" />
+              <path class="silhouette__ripple" d="M360 96a70 70 0 0 1 24 92" />
+              <path class="silhouette__ripple" d="M372 72a100 100 0 0 1 32 130" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="invitation__content">
+          <p class="eyebrow">Conspire with us</p>
+          <h2 class="invitation__title" id="invitation-title">Let’s make some waves.</h2>
+          <p class="invitation__lede">
+            *We’re working on a more climate-friendly metaphor… Tell us what you’re building and
+            who you need to reach. Or email
+            <a href="mailto:hello@conspirators.co">hello@conspirators.co</a>.
+          </p>
+
+          <form class="invite-form" id="invite-form" novalidate>
+            <div class="field">
+              <label for="f-name">Name*</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="f-email">Email address*</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="f-tip">Tell us more about you and your needs</label>
+              <textarea id="f-tip" name="message" rows="3"></textarea>
+            </div>
+            <button class="btn btn--primary cta" type="submit">
+              <span class="cta__label">Start conspiring</span>
+              <span class="cta__signal" aria-hidden="true"></span>
+            </button>
+            <p class="invite-form__status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© Conspirators — Turning influence into impact.</p>
+      <a href="mailto:hello@conspirators.co">hello@conspirators.co</a>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
