@@ -96,14 +96,13 @@ a {
   will-change: opacity;
 }
 .bg--space {
-  background: radial-gradient(ellipse 70% 60% at 68% 45%, #07090d 0%, #030405 55%, #000 100%);
+  background: #000;
 }
 .bg--atmos {
   opacity: 0;
   background:
-    radial-gradient(circle at 72% 48%, rgba(60, 120, 200, 0.12), transparent 40%),
-    radial-gradient(ellipse 80% 55% at 8% 108%, rgba(48, 142, 154, 0.26), transparent 62%),
-    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(241, 237, 220, 0.04), transparent 60%);
+    radial-gradient(circle at 72% 48%, rgba(255, 255, 255, 0.05), transparent 38%),
+    radial-gradient(ellipse 80% 55% at 8% 108%, rgba(48, 142, 154, 0.12), transparent 62%);
 }
 .bg--dark {
   opacity: 0;

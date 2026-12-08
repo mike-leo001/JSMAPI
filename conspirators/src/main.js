@@ -9,8 +9,8 @@ const state = createSceneState();
 
 const coarse = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 const quality = coarse
-  ? { maxDpr: 1.5, antialias: false, segments: 96, earthTexture: 2048, bump: 0.05, stars: 700 }
-  : { maxDpr: 2, antialias: true, segments: 160, earthTexture: 4096, bump: 0.08, stars: 1400 };
+  ? { maxDpr: 1.5, antialias: false, segments: 96, earthTexture: 2048, bump: 0.05, stars: 3500 }
+  : { maxDpr: 2, antialias: true, segments: 160, earthTexture: 4096, bump: 0.08, stars: 7000 };
 
 let scene = null;
 try {

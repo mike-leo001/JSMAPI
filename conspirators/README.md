@@ -48,12 +48,14 @@ Each part of `sceneState` has a single owner, so tweens never fight:
 
 The Earth uses custom shaders with ACES tone mapping:
 
+- A black-and-white grade (`sceneState.mono`: 1 = monochrome, 0 = natural colour; tweenable).
 - Day/night blend with city lights.
 - Warm twilight at the terminator.
 - Ocean specular glint.
 - Bump mapping.
 - A separate cloud shell that casts shadows.
 - A Rayleigh-style limb haze and an atmosphere shell.
+- A starfield with a realistic spread of brightness and a faint procedural Milky Way band.
 
 Phones and tablets get 2K textures and a lower pixel ratio. Desktop gets 4K.
 

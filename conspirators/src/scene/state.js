@@ -28,6 +28,7 @@ export function createSceneState() {
     // Space & background
     stars: { opacity: 0 },
     exposure: 0, // Earth "emerges from darkness": 0 = black, 1 = lit
+    mono: 1, // colour grade: 1 = black & white, 0 = natural colour (tweenable)
 
     globe: {
       x: 0,
