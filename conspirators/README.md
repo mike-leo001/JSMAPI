@@ -55,7 +55,8 @@ The Earth uses custom shaders with ACES tone mapping:
 - Bump mapping.
 - A separate cloud shell that casts shadows.
 - A Rayleigh-style limb haze and an atmosphere shell.
-- A starfield with a realistic spread of brightness and a faint procedural Milky Way band.
+
+Deep space is a separate 2D canvas behind the whole page (`src/scene/Starfield.js`): stars in three brightness classes, a Milky Way band with dust lanes, drawn once per viewport width. GSAP only sets its opacity (intro fade, then dimmed per section via `state.scroll.starfield`).
 
 Phones and tablets get 2K textures and a lower pixel ratio. Desktop gets 4K.
 

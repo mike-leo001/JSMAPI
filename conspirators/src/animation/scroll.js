@@ -67,6 +67,8 @@ export function buildScroll({ state, dom, layout: L, reduced, isMobile }) {
       .fromTo(state.scroll, { signal: 1 }, { signal: 0, duration: 0.35, immediateRender: false }, 0);
   }
   toManifesto
+    // Space stays behind the copy, just quieter so text reads first.
+    .fromTo(state.scroll, { starfield: 1 }, { starfield: 0.6, immediateRender: false }, 0)
     .fromTo(dom.bgDark, { opacity: 0 }, { opacity: 1, immediateRender: false }, 0)
     .to(dom.heroCopy, reduced ? { opacity: 0, duration: 0.3 } : { opacity: 0, y: -40, duration: 0.3 }, 0)
     .to(dom.hud, { opacity: 0, duration: 0.25 }, 0);
@@ -84,7 +86,8 @@ export function buildScroll({ state, dom, layout: L, reduced, isMobile }) {
         : { visibility: 0, y: L.manifesto.y + L.invitation.y, ease: 'power2.in', immediateRender: false },
       0,
     )
-    .fromTo(dom.bgInvite, { opacity: 0 }, { opacity: 1, immediateRender: false }, 0);
+    .fromTo(dom.bgInvite, { opacity: 0 }, { opacity: 1, immediateRender: false }, 0)
+    .fromTo(state.scroll, { starfield: 0.6 }, { starfield: 0.45, immediateRender: false }, 0);
 
   /* ================= TRIGGERED: manifesto ================= */
 

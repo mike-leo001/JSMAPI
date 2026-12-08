@@ -4,6 +4,7 @@ export function queryDom(root = document) {
   const $$ = (s) => Array.from(root.querySelectorAll(s));
   return {
     canvas: $('#globe'),
+    starfield: $('#starfield'),
     overlay: $('#transmission'),
     tooltip: $('#marker-tip'),
 

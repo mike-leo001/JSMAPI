@@ -2,6 +2,7 @@ import './styles.css';
 import { queryDom } from './dom.js';
 import { createSceneState } from './scene/state.js';
 import { GlobeScene } from './scene/GlobeScene.js';
+import { Starfield } from './scene/Starfield.js';
 import { createOrchestrator } from './animation/orchestrator.js';
 
 const dom = queryDom();
@@ -9,8 +10,11 @@ const state = createSceneState();
 
 const coarse = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 const quality = coarse
-  ? { maxDpr: 1.5, antialias: false, segments: 96, earthTexture: 2048, bump: 0.05, stars: 3500 }
-  : { maxDpr: 2, antialias: true, segments: 160, earthTexture: 4096, bump: 0.08, stars: 7000 };
+  ? { maxDpr: 1.5, antialias: false, segments: 96, earthTexture: 2048, bump: 0.05 }
+  : { maxDpr: 2, antialias: true, segments: 160, earthTexture: 4096, bump: 0.08 };
+
+// Deep space sits behind the whole page and needs no WebGL.
+const starfield = new Starfield({ canvas: dom.starfield, maxDpr: quality.maxDpr });
 
 let scene = null;
 try {
@@ -38,8 +42,8 @@ const assetsReady = Promise.race([
 
 let app;
 assetsReady.then(() => {
-  app = createOrchestrator({ scene, state, dom });
-  if (import.meta.env.DEV) window.__conspirators = { app, scene, state };
+  app = createOrchestrator({ scene, starfield, state, dom });
+  if (import.meta.env.DEV) window.__conspirators = { app, scene, starfield, state };
 });
 
 if (import.meta.hot) {

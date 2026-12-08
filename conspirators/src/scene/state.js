@@ -63,6 +63,7 @@ export function createSceneState() {
 
     // Scroll layer (ScrollTrigger timelines write here only)
     scroll: {
+      starfield: 1, // per-section dimming of the deep-space layer
       x: 0,
       y: 0,
       scale: 1,

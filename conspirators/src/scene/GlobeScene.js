@@ -208,73 +208,6 @@ const atmosphereFragment = /* glsl */ `
 `;
 
 
-/*
- * Starfield as seen from orbit: no twinkle (no air), a steep magnitude
- * distribution (a few bright stars, thousands of faint ones) and a denser
- * band along the galactic plane.
- */
-const starVertex = /* glsl */ `
-  attribute float aSize;
-  attribute float aBright;
-  uniform float uPixelRatio;
-  varying float vBright;
-  void main() {
-    vBright = aBright;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uPixelRatio;
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-
-const starFragment = /* glsl */ `
-  uniform float uOpacity;
-  varying float vBright;
-  void main() {
-    vec2 p = gl_PointCoord - 0.5;
-    float r = length(p) * 2.0;
-    float core = smoothstep(1.0, 0.0, r);
-    float a = mix(core, core * core, 0.5) * vBright * uOpacity;
-    if (a < 0.002) discard;
-    gl_FragColor = vec4(vec3(1.0), a);
-  }
-`;
-
-/* Faint diffuse glow of the Milky Way on a far inside-out sphere. */
-const milkyWayVertex = /* glsl */ `
-  varying vec3 vDir;
-  void main() {
-    vDir = normalize(position);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const milkyWayFragment = /* glsl */ `
-  uniform vec3 uGalNormal;
-  uniform float uOpacity;
-  varying vec3 vDir;
-  float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-  float noise(vec3 p) {
-    vec3 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
-  }
-  float fbm(vec3 p) {
-    float v = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.07; a *= 0.5; }
-    return v;
-  }
-  void main() {
-    vec3 d = normalize(vDir);
-    float lat = dot(d, uGalNormal);
-    float band = exp(-lat * lat / 0.022);
-    float clouds = fbm(d * 3.2);
-    float dust = smoothstep(0.42, 0.68, fbm(d * 6.0 + 7.3)); // dark dust lanes
-    float glow = band * (0.35 + 0.9 * clouds) * (1.0 - 0.6 * dust * band);
-    gl_FragColor = vec4(vec3(0.9, 0.92, 1.0) * glow * 0.14 * uOpacity, 1.0);
-  }
-`;
-
 /**
  * GlobeScene owns every Three.js object and renders once per GSAP tick.
  * It contains no tweens and no requestAnimationFrame: GSAP drives time,
@@ -316,7 +249,6 @@ export class GlobeScene {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
 
-    this.#buildStars();
     this.#buildGlobe();
     this.#buildMarkers();
     this.#buildOverlay();
@@ -330,64 +262,6 @@ export class GlobeScene {
   }
 
   /* ------------------------------------------------------------------ build */
-
-  #buildStars() {
-    const count = this.quality.stars;
-    // Galactic plane, tilted across the frame behind the globe.
-    const galNormal = new THREE.Vector3(0.5, 0.85, 0.1).normalize(); // band runs diagonally through the view
-    const pos = new Float32Array(count * 3);
-    const size = new Float32Array(count);
-    const bright = new Float32Array(count);
-    const v = new THREE.Vector3();
-    for (let i = 0; i < count; i++) {
-      v.randomDirection();
-      // ~45% of stars crowd toward the galactic band
-      if (Math.random() < 0.45) {
-        v.addScaledVector(galNormal, -v.dot(galNormal) * (0.85 + Math.random() * 0.15)).normalize();
-      }
-      v.multiplyScalar(90 + Math.random() * 60);
-      pos.set([v.x, v.y, v.z], i * 3);
-      // Steep magnitude falloff: most stars barely visible, a handful bright
-      const m = Math.pow(Math.random(), 7);
-      bright[i] = Math.min(1, 0.3 + 0.5 * Math.pow(Math.random(), 2.0) + m * 0.9);
-      size[i] = 1.7 + m * 3.6 + Math.random() * 0.8;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-    geo.setAttribute('aBright', new THREE.BufferAttribute(bright, 1));
-    this.starMaterial = new THREE.ShaderMaterial({
-      uniforms: { uOpacity: { value: 0 }, uPixelRatio: { value: 1 } },
-      vertexShader: starVertex,
-      fragmentShader: starFragment,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.CustomBlending,
-      blendSrc: THREE.SrcAlphaFactor,
-      blendDst: THREE.OneFactor,
-      blendSrcAlpha: THREE.ZeroFactor,
-      blendDstAlpha: THREE.OneFactor,
-    });
-    this.stars = new THREE.Points(geo, this.starMaterial);
-    this.stars.renderOrder = -2;
-    this.scene.add(this.stars);
-
-    this.milkyWayMaterial = new THREE.ShaderMaterial({
-      uniforms: { uGalNormal: { value: galNormal }, uOpacity: { value: 0 } },
-      vertexShader: milkyWayVertex,
-      fragmentShader: milkyWayFragment,
-      side: THREE.BackSide,
-      depthWrite: false,
-      blending: THREE.CustomBlending,
-      blendSrc: THREE.OneFactor,
-      blendDst: THREE.OneFactor,
-      blendSrcAlpha: THREE.ZeroFactor,
-      blendDstAlpha: THREE.OneFactor,
-    });
-    this.milkyWay = new THREE.Mesh(new THREE.SphereGeometry(170, 48, 24), this.milkyWayMaterial);
-    this.milkyWay.renderOrder = -3;
-    this.scene.add(this.milkyWay);
-  }
 
   #buildGlobe() {
     const seg = this.quality.segments;
@@ -568,7 +442,6 @@ export class GlobeScene {
     const h = this.canvas.clientHeight || window.innerHeight;
     this.size = { w, h };
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality.maxDpr));
-    this.starMaterial.uniforms.uPixelRatio.value = this.renderer.getPixelRatio();
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -658,8 +531,6 @@ export class GlobeScene {
     this.atmosphereMaterial.uniforms.uExposure.value = s.exposure;
     this.atmosphereMaterial.uniforms.uOpacity.value = s.atmosphere.opacity;
     this.cloudMaterial.uniforms.uOpacity.value = s.clouds.opacity;
-    this.starMaterial.uniforms.uOpacity.value = s.stars.opacity;
-    this.milkyWayMaterial.uniforms.uOpacity.value = s.stars.opacity;
     this.monoUniform.value = s.mono;
     this.atmosphere.visible = s.atmosphere.opacity > 0.001;
 

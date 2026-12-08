@@ -18,7 +18,7 @@ import { bindForm, bindGlobeInteractions, bindHud, bindIntroSkip } from './inter
  * tween, ScrollTrigger and SplitText created in it, and we rebuild cleanly —
  * no duplicate triggers, no orphaned listeners.
  */
-export function createOrchestrator({ scene, state, dom }) {
+export function createOrchestrator({ scene, starfield, state, dom }) {
   const root = document.documentElement;
   root.classList.add('app-ready');
 
@@ -26,6 +26,8 @@ export function createOrchestrator({ scene, state, dom }) {
   const mm = gsap.matchMedia();
 
   if (scene) gsap.ticker.add(scene.tick);
+  const tickStars = () => starfield.update(state);
+  gsap.ticker.add(tickStars);
 
   mm.add(
     {
@@ -68,7 +70,10 @@ export function createOrchestrator({ scene, state, dom }) {
 
   /* -------- layout sync: keep WebGL + ScrollTrigger measurements fresh -------- */
 
-  const onResize = () => scene?.resize();
+  const onResize = () => {
+    scene?.resize();
+    starfield.resize();
+  };
   const onRefresh = () => scene?.measureReceiver();
   const refresh = () => ScrollTrigger.refresh();
 
@@ -84,6 +89,7 @@ export function createOrchestrator({ scene, state, dom }) {
     destroy() {
       mm.revert();
       if (scene) gsap.ticker.remove(scene.tick);
+      gsap.ticker.remove(tickStars);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('load', refresh);
       ScrollTrigger.removeEventListener('refresh', onRefresh);
